@@ -17,7 +17,7 @@ The user reviews the result. Do not start design until they approve.
 
 1. **Read the as-is first.** Look at the code, screens, and data that the request touches. Questions get concrete once you know what exists. If the request is already covered, say so and ask whether to change or extend it.
 2. **Dig into the why.** Ask what problem the request solves and for whom. Surface the need behind the ask. Ask one cluster of questions at a time, and propose a default for each so the user can answer "OK". If the need turns out to be met better, or more cheaply, by something other than the solution the user first named, say so and propose one or two alternatives next to the original, each with its trade-off. The user chooses; record the choice and the reason under Decisions.
-3. **Draft the document** (below), choosing artifacts by the conditions in the table.
+3. **Draft the document** (below), choosing artifacts by the conditions in the table, and add a diagram wherever one helps the reader (see Diagrams).
 4. **Review with the user.** Fix the draft from their feedback. Record each decision with its reason.
 5. **Save and hand off.** Once approved, save the document (see Output). Design can then start in a fresh session by reading it.
 
@@ -30,7 +30,7 @@ Always include:
 | Why | The problem and the underlying need, in a few lines |
 | Goal | What the system must achieve, stated against the as-is |
 | Out of scope | What we will not do, so nobody asks "why isn't X there?" later |
-| Use cases | What the user can do after this change: a list with an ID, the actor, and what they get. A use case diagram is optional |
+| Use cases | What the user can do after this change: a list with an ID, the actor, and what they get |
 | Error handling | What the user sees and what is not lost when something fails (below) |
 | Acceptance examples | Concrete cases, including what must **not** happen, written as in "Acceptance examples" below |
 | Decisions and open questions | Each decision with its reason; what is still undecided |
@@ -39,10 +39,31 @@ Add by condition:
 
 | Condition | Artifact |
 | --- | --- |
-| The feature has state | State transition diagram |
-| It talks to an external system | Data flow diagram per use case |
 | It changes the UI, beyond an obvious style tweak | UI sketch on an Artifact, plus display rules (below) |
 | A quality matters here (speed, volume, privacy, failure, accessibility, compatibility, cost) | Qualities (below) |
+
+### Diagrams
+
+Diagrams help people understand far faster than prose. Draw one, unasked, wherever it makes a use case, rule, or decision easier to grasp or check; the prose and acceptance examples stay the exact statement. Use mermaid (or another text format the repository renders) and the same IDs and words as the prose.
+
+Examples, not a full list:
+
+| Diagram | Draw it when | What it shows |
+| --- | --- | --- |
+| User flow | A use case crosses screens or branches | Each screen or step, the action that moves between them, and the branches, including where a failure (`E1`, ...) leads. Label nodes with the use case IDs |
+| State transition | The feature has state | Every state and every transition with its trigger. When the change alters states, the as-is and the to-be side by side |
+| Domain model | The change adds a concept or changes how concepts relate | The concepts in the user's words, how they relate, the multiplicity, and the rules on them (below) |
+| Data flow | It talks to an external system | One per use case: what data goes where, and what comes back |
+| Use case | Several actors share the use cases | Who can do which use case |
+
+#### Domain model
+
+What exists in the user's world and the rules on it, not how it is stored.
+
+- Leave out keys, types, and what exists only for storage (join tables, ordering columns). Include values the user sees even if they are computed, such as "who did it last".
+- Write the multiplicity on each relation and the rules as notes ("one record per chore per day"). With no rule to state, skip the diagram.
+- Draw only the concepts this change needs, at the detail it needs. Keep no project-wide model: read the as-is from the code each time.
+- Reuse the names the code already uses. A new name for an existing concept is a decision to record.
 
 ### Use cases and error handling
 

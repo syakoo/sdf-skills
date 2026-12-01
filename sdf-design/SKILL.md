@@ -17,7 +17,7 @@ The design is reviewed by the AI first. The user reviews it only when it touches
 
 1. **Read the input.** Read `requirements.md` (see Output for where) and the as-is code it touches. If there is no agreed requirements document, say so and ask whether to write one first.
 2. **Find the project's design rules.** See below. Do this before proposing anything.
-3. **Show the diff from the as-is first.** Draw the module dependency graph before and after (mermaid, colored as in "Dependency graph before and after" below), and list what is added, changed, and removed. Use the same module and file names in the graph and the list, so the two can be compared at a glance. The user checks the overall shape here; details come later.
+3. **Show the diff from the as-is first.** Draw the module dependency graph before and after (mermaid, grouped and colored as in "Dependency graph before and after" below), and list what is added, changed, and removed. Use the same module and file names in the graph and the list, so the two can be compared at a glance. The user checks the overall shape here; details come later.
 4. **Ask only where there is a real fork.** Data model, public interface, module boundaries, UI component split. For each fork give the options, a recommended default, and the reason, so the user can answer "OK". Do not ask about things the project's rules already settle.
 5. **Trace the acceptance examples.** Map every acceptance example and every quality from the requirements (including what must **not** happen) to the module that satisfies it and the test that checks it. An example with no home means the design has a gap.
 6. **Cut the implementation into slices.** Each slice is small enough to build and verify on its own. Note ordering constraints, such as which deploy must go before a destructive migration.
@@ -43,7 +43,7 @@ By default the AI reviews the design alone. Review it in a fresh context (a suba
 | Item | Verdict | Reason |
 | --- | --- | --- |
 | Every acceptance example and quality from the requirements is traced, and nothing in the design lacks a requirement | OK / Fixed / Open | What was checked, or what was found and how it was fixed |
-| The graph, the lists, the sequence diagrams, and the data and interface definitions agree on names and shapes | OK / Fixed / Open | same |
+| The graphs, the lists, the sequence diagrams, the ER diagram, and the interface definitions agree on names and shapes, and with the concepts in the requirements' domain model | OK / Fixed / Open | same |
 | The diff from the as-is matches the actual code | OK / Fixed / Open | same |
 | Failure paths and the common errors from the requirements are covered | OK / Fixed / Open | same |
 | The project's design rules found in step 2 are followed; a deviation is recorded as a decision with its reason | OK / Fixed / Open | same |
@@ -80,36 +80,48 @@ Add by condition:
 
 | Condition | Artifact |
 | --- | --- |
-| It touches the database | Schema diff and migration order |
+| It touches the database | ER diagram before and after (below), and migration order |
 | It adds or changes a boundary | Interface of the new or changed boundary: inputs, outputs, errors, preconditions |
 | A use case involves two or more modules or an external system | Sequence diagram per use case (below) |
 | It has a UI | Component split, and which display rule from the requirements each one carries. Unless the change is only an obvious style tweak, show it on an Artifact (below) |
 
 ### Dependency graph before and after
 
-Mark the diff on the graphs with node borders, so the change is visible without reading the list:
+Draw the as-is and the to-be as separate graphs.
 
-- **Before (as-is):** a **red** border on each module that will be removed.
-- **After (to-be):** a **green** border on each added module, a **yellow** border on each changed module.
-- Unchanged modules keep the default style. Edges that are added or removed follow the same colors where the renderer allows (`linkStyle`).
+**Group by boundary.** Put modules in a `subgraph` per directory with a clear boundary: an app or package, or a layer the project's rules define (`apps/api`, `routes` / `core` / `shared`). Nest them as the boundaries nest, and label each with its path. Skip folders that exist only for tidiness. An edge leaving a subgraph is a boundary crossing.
+
+**Mark the diff** with node borders:
+
+- **As-is:** **red** on each module that will be removed.
+- **To-be:** **green** on each added module, **yellow** on each changed one.
+- Added or removed edges follow the same colors where the renderer allows (`linkStyle`).
 
 ```mermaid
 flowchart LR
-  subgraph asis["as-is"]
-    A1[routes/chat] --> B1[core/chat]
-    B1 --> C1[core/legacy-store]
+  subgraph api["apps/api"]
+    subgraph routes["routes"]
+      R[chat]
+    end
+    subgraph core["core"]
+      C[chat] --> S[store]
+    end
   end
-  subgraph tobe["to-be"]
-    A2[routes/chat] --> B2[core/chat]
-    B2 --> D2[core/store]
-  end
+  R --> C
   classDef removed stroke:#d32f2f,stroke-width:3px
   classDef added stroke:#2e7d32,stroke-width:3px
   classDef changed stroke:#f9a825,stroke-width:3px
-  class C1 removed
-  class D2 added
-  class B2 changed
+  class S added
+  class C changed
 ```
+
+### ER diagram before and after
+
+- Include the tables the change touches and the tables they reference directly.
+- Show column types, keys (`PK`, `FK`, `UK`), and cardinality.
+- Comment added, changed, and removed columns (`"added"`, ...); color entities as in the dependency graph where the renderer allows.
+- Use the domain model's concepts. Explain any table or column that is not one (a join table, an ordering column, a cached value).
+- Write the constraints the diagram cannot show (checks, unique indexes, cascades) next to it.
 
 ### UI on an Artifact
 

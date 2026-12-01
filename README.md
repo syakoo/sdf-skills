@@ -42,7 +42,7 @@ flowchart TD
   G -- yes --> H["Save docs/changes/YYYYMMDD-feature/requirements.md"]
 ```
 
-The document always has Why, Goal, Out of scope, Use cases, Error handling (common errors defined once, referenced from each use case), Acceptance examples (including what must not happen), and Decisions. It adds a state transition diagram for stateful features, a data flow diagram per use case for external systems, and, for any UI change beyond an obvious style tweak, a throwaway UI sketch on an Artifact plus display rules.
+The document always has Why, Goal, Out of scope, Use cases, Error handling (common errors defined once, referenced from each use case), Acceptance examples (including what must not happen), and Decisions. It uses diagrams actively wherever they help the reader: a user flow when a use case crosses screens or branches, a state transition diagram for stateful features, a domain model when the change adds or relates concepts, and a data flow diagram per use case for external systems. For any UI change beyond an obvious style tweak, it adds a throwaway UI sketch on an Artifact plus display rules.
 
 ### sdf-design
 
@@ -66,7 +66,7 @@ flowchart TD
 
 By default the AI reviews the design alone. You review it only when it adds or changes a public interface or an external contract, changes an existing database table or column, touches a trust boundary (authentication, authorization, billing, secrets, personal data), or leaves an open question the AI review could not settle. The document records the review as two tables (each check and each escalation condition, with a verdict and its reason).
 
-The dependency graphs mark the diff by node border: red for removed modules on the as-is graph, green for added and yellow for changed modules on the to-be graph. Use cases that cross modules or external systems get a sequence diagram, including failure paths. A UI change beyond an obvious style tweak is shown on an Artifact with the component split. Project rules (structure, interfaces, tests, migrations, UI) are found in `CLAUDE.md`, the rules directory, and the available skills. The project's rules win, and the design lists which ones it applied.
+The dependency graphs group modules in subgraphs by directories with a clear boundary, and mark the diff by node border: red for removed modules on the as-is graph, green for added and yellow for changed modules on the to-be graph. A database change gets an ER diagram before and after, marked the same way. Use cases that cross modules or external systems get a sequence diagram, including failure paths. A UI change beyond an obvious style tweak is shown on an Artifact with the component split. Project rules (structure, interfaces, tests, migrations, UI) are found in `CLAUDE.md`, the rules directory, and the available skills. The project's rules win, and the design lists which ones it applied.
 
 ### sdf-implement
 

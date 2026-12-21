@@ -15,13 +15,13 @@ The user reviews and merges the pull request. Do not merge.
 
 ## Flow
 
-1. **Read the input.** Read `requirements.md` and `design.md` (see Output of the other sdf skills for where). If the design is not `agreed`, stop and ask the user.
-2. **Find where you are.** Read the Slices in the design and the git log of the branch. A slice is done when its commit exists. Start from the first slice without one. This is also how you resume after a compact or in a new session.
+1. **Read the input.** Read `requirements.md` and `design.md` (see Output of the other sdf skills for where). If either is not `agreed`, stop and ask the user.
+2. **Find where you are.** Read the Slices in the design and the git log of the branch. A slice is done when its commit exists. Start from the first slice without one. Commits marked `(Review fix)` belong to the review (step 6), not to a slice. This is also how you resume after a compact or in a new session.
 3. **Find the project's rules.** Look in the project's `CLAUDE.md`, its rules directory (such as `.claude/rules/`), and the list of available skills for: branch and commit conventions, how to run format, lint, typecheck and tests, and how the project reviews changes. Pick only what is relevant and read it. If a project rule conflicts with this skill, the project wins. If the current branch belongs to unrelated work, cut a new one as the project says.
 4. **Run each slice: build, verify, commit.** One slice is one commit. End the commit subject with the slice number in parentheses, such as `(Slice 5)`, after whatever format the project requires, so the log shows progress and step 2 can find it. If the project's subject length rule leaves no room, put it in the body. Run the project's checks before each commit.
 5. **When the design does not hold, follow the table below.**
-6. **Review in a fresh context** (below), fix what it finds, and review again until it is clean.
-7. **Mark the documents, then open the pull request.** Just before opening it, set the status of `design.md` and `requirements.md` to `implemented` and commit that, so the change merges with the code. Updating after the merge would need another pull request. The description links the requirements and the design, lists every deviation from the design, and states the result for each acceptance example. If the user asks for changes in review, the status stays as it is.
+6. **Review in a fresh context** (below), fix what it finds, and review again until it is clean. Commit the fixes with `(Review fix)` where a slice commit would carry its number.
+7. **Mark the documents, then open the pull request.** Just before opening it, set the status of `design.md` and `requirements.md` to `implemented` and commit that, so the change merges with the code. Updating after the merge would need another pull request. The description links the requirements and the design, lists every deviation from the design, and states the result for each acceptance example, saying for each whether a test or a manual check proved it. If the user asks for changes in review, the status stays as it is.
 
 ## Step comments
 
@@ -61,7 +61,7 @@ The review has two parts. Both are reported together, with the same levels.
 **Part 1: against the requirements and the design.** Always do this; no project procedure knows about it.
 
 - The diff stays within the design's diff from the as-is, with no change outside it, and boundaries have the designed shape.
-- Every acceptance example, including what must **not** happen, has its test and passes. Run the project's checks to confirm.
+- Every acceptance example, including what must **not** happen, has the test or check the design traces it to, and it passes. Run the project's checks to confirm. A check that is not automated is reported with what was done and what was seen; if the reviewer cannot run it, it is a needs-clarification item, so the user confirms it.
 - Where the design has a sequence diagram, the code's steps (and `// STEP:` comments, if used) match its messages in name and order, and common errors are handled in the one place the design names.
 
 **Part 2: general review of the diff.** If the project has its own review procedure (rules, or a skill for reviewing changes before a pull request), follow it, including its aspects and levels. Only when it has none, use the default below.

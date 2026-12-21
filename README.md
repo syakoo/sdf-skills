@@ -52,8 +52,8 @@ Agree on where the current system changes and how, so implementation has no surp
 flowchart TD
   A["Read requirements and the as-is code"] --> B["Find the project's design rules"]
   B --> C["Show the diff from the as-is: dependency graph before and after, added / changed / removed"]
-  C --> D["Ask only about real forks, with a recommended default each"]
-  D --> E["Trace every acceptance example to a module and a test"]
+  C --> D["Decide real forks by the recommended option, recorded with the reason"]
+  D --> E["Trace every acceptance example to a module and a test or check"]
   E --> F{"Any example without a home?"}
   F -- yes --> D
   F -- no --> G["Cut implementation into slices"]
@@ -64,7 +64,7 @@ flowchart TD
   H --> I["Save docs/changes/YYYYMMDD-feature/design.md"]
 ```
 
-By default the AI reviews the design alone. You review it only when it adds or changes a public interface or an external contract, changes an existing database table or column, touches a trust boundary (authentication, authorization, billing, secrets, personal data), or leaves an open question the AI review could not settle. The document records the review as two tables (each check and each escalation condition, with a verdict and its reason).
+By default the AI reviews the design alone. You review it only when it adds or changes a public interface or an external contract, changes an existing database table or column, touches a trust boundary (authentication, authorization, billing, secrets, personal data, or a security policy it widens such as permissions or CSP), or leaves an open question the AI review could not settle. The document records the review as two tables (each check and each escalation condition, with a verdict and its reason).
 
 The dependency graphs group modules in subgraphs by directories with a clear boundary, and mark the diff by node border: red for removed modules on the as-is graph, green for added and yellow for changed modules on the to-be graph. A database change gets an ER diagram before and after, marked the same way. Use cases that cross modules or external systems get a sequence diagram, including failure paths. A UI change beyond an obvious style tweak is shown on an Artifact with the component split. Project rules (structure, interfaces, tests, migrations, UI) are found in `CLAUDE.md`, the rules directory, and the available skills. The project's rules win, and the design lists which ones it applied.
 

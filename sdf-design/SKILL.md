@@ -11,15 +11,15 @@ description: >-
 
 Agree on **where the current system changes and how**, so that implementation has no surprises. Requirements said what and why; design says how.
 
-The design is reviewed by the AI first. The user reviews it only when it touches an external contract or a trust boundary (see "Who reviews"). Do not start implementation until the review it needs is done.
+The design is reviewed by the AI first. The user reviews it only when it touches an external contract, the database schema, or a trust boundary, or leaves an open question (see "Who reviews"). Do not start implementation until the review it needs is done.
 
 ## Flow
 
-1. **Read the input.** Read `requirements.md` (see Output for where) and the as-is code it touches. If there is no agreed requirements document, say so and ask whether to write one first.
+1. **Read the input.** Read `requirements.md` (see Output for where) and the as-is code it touches. If there is no requirements document, or its status is not `agreed`, say so and ask whether to write or finish it first.
 2. **Find the project's design rules.** See below. Do this before proposing anything.
-3. **Show the diff from the as-is first.** Draw the module dependency graph before and after (mermaid, grouped and colored as in "Dependency graph before and after" below), and list what is added, changed, and removed. Use the same module and file names in the graph and the list, so the two can be compared at a glance. The user checks the overall shape here; details come later.
-4. **Ask only where there is a real fork.** Data model, public interface, module boundaries, UI component split. For each fork give the options, a recommended default, and the reason, so the user can answer "OK". Do not ask about things the project's rules already settle.
-5. **Trace the acceptance examples.** Map every acceptance example and every quality from the requirements (including what must **not** happen) to the module that satisfies it and the test that checks it. An example with no home means the design has a gap.
+3. **Show the diff from the as-is first.** Draw the module dependency graph before and after (mermaid, grouped and colored as in "Dependency graph before and after" below), and list what is added, changed, and removed. Use the same module and file names in the graph and the list, so the two can be compared at a glance. This is the first thing a reviewer reads; details come later.
+4. **Decide the real forks.** Data model, public interface, module boundaries, UI component split. For each fork choose the recommended option and record it under Decisions with the reason and the alternatives rejected. Do not ask the user here: they see these decisions only if the review escalates (see "Who reviews"). Skip what the project's rules already settle. If a fork cannot be decided from the requirements, the code, or the rules, leave it as an open question.
+5. **Trace the acceptance examples.** Map every acceptance example and every quality from the requirements (including what must **not** happen) to the module that satisfies it and the test or check that proves it. An example with no home means the design has a gap.
 6. **Cut the implementation into slices.** Each slice is small enough to build and verify on its own. Note ordering constraints, such as which deploy must go before a destructive migration.
 7. **Review.** Review the draft in a fresh context (see "Who reviews") and fix what it finds. If a human review is needed, hand the user only the decisions and the reason for the escalation, and fix the draft from their feedback.
 8. **Save.** Record each decision with its reason and the review that was done, then save (see Output).
@@ -38,7 +38,7 @@ List what you applied in the document, and the areas where no rule was found.
 
 ## Who reviews
 
-By default the AI reviews the design alone. Review it in a fresh context (a subagent where available), so it does not share the draft's assumptions. Write the result as a table, one row per item, with a verdict and the reason for it. A verdict without a reason does not count.
+By default the AI reviews the design alone. Review it in a subagent with a fresh context, so it does not share the draft's assumptions. Pass the reviewer only the requirements, the draft design, the items below, and the output format; do not pass your intent or the conversation. The reviewer reads the code but does not edit. If subagents are unavailable, review it yourself and say so in the Review section. Write the result as a table, one row per item, with a verdict and the reason for it. A verdict without a reason does not count.
 
 | Item | Verdict | Reason |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Then decide whether the user must review, with the same kind of table. Ask the u
 | --- | --- | --- |
 | Adds or changes a public interface or a contract with an external system | Yes / No | Which interface or system, or why none is touched |
 | Changes the database schema (changing an existing table or column; only adding new ones does not count) | Yes / No | which tables or columns, or why none is changed |
-| Touches a trust boundary: authentication, authorization, billing, or the handling of secrets and personal data | Yes / No | which boundary, or why none is touched |
+| Touches a trust boundary: authentication, authorization, billing, the handling of secrets and personal data, or a security policy it widens (permissions, capabilities, sandbox, CSP, allowlists) | Yes / No | which boundary or policy, or why none is touched |
 | Still has an open question the review could not settle | Yes / No | which question, or that none is left |
 
 When the user must review, show them the decisions and these two tables rather than the whole document. If every row says No, the design can be marked `agreed` without waiting for the user.
@@ -69,7 +69,7 @@ Always include:
 | --- | --- |
 | Approach | The chosen design in a few lines |
 | Diff from as-is | Added, changed, removed, plus the dependency graph before and after |
-| Acceptance trace | Each acceptance example and quality → module and test or check that satisfy it |
+| Acceptance trace | Each acceptance example and quality → module and test or check that satisfy it. A check that is not automated (looking at the screen, opening a file in the real app) says what to do and what to see |
 | Decisions | Each decision with its reason and the alternatives rejected |
 | Slices | Implementation order, with ordering constraints |
 | Open questions | Only what is still undecided. Things to confirm while implementing go in a separate list, not here |
